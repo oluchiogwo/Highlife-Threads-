@@ -1,0 +1,201 @@
+CREATE TABLE order_items (
+    order_item_id INT AUTO_INCREMENT PRIMARY KEY,
+    order_id INT,
+    product_id INT,
+    quantity INT NOT NULL,
+    price DECIMAL(10,2) NOT NULL,
+    FOREIGN KEY (order_id) REFERENCES orders(order_id),
+    FOREIGN KEY (product_id) REFERENCES products(product_id)
+);
+CREATE TABLE inventory_log (
+    log_id INT AUTO_INCREMENT PRIMARY KEY,
+    product_id INT,
+    change_amount INT,
+    reason VARCHAR(255),
+    changed_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (product_id) REFERENCES products(product_id)
+);
+CREATE TABLE suppliers (
+    supplier_id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(150),
+    contact_name VARCHAR(100),
+    phone VARCHAR(20),
+    email VARCHAR(150),
+    address VARCHAR(255)
+);
+CREATE TABLE purchases (
+    purchase_id INT AUTO_INCREMENT PRIMARY KEY,
+    supplier_id INT,
+    purchase_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    total_cost DECIMAL(10,2),
+    FOREIGN KEY (supplier_id) REFERENCES suppliers(supplier_id)
+);
+CREATE TABLE purchase_items (
+    purchase_item_id INT AUTO_INCREMENT PRIMARY KEY,
+    purchase_id INT,
+    product_id INT,
+    quantity INT,
+    cost_price DECIMAL(10,2),
+    FOREIGN KEY (purchase_id) REFERENCES purchases(purchase_id),
+    FOREIGN KEY (product_id) REFERENCES products(product_id)
+);
+Alter table products
+drop column image_url;
+INSERT INTO categories (name, description) VALUES
+('Men', 'Clothing and accessories for men'),
+('Women', 'Clothing and accessories for women'),
+('Kids', 'Clothing for children'),
+('Accessories', 'Bags, hats, and other accessories');
+
+INSERT INTO brands (name, website) VALUES
+('Ankara', 'https://www.diyanu.com/'),
+('ClassicStyle', 'https://www.oldnavy.com'),
+('Trendsetters', 'https://www.shein.com');
+
+INSERT INTO products 
+(name, description, category_id, brand_id, price, stock_quantity, size, color) 
+VALUES
+('Men T-Shirt', 'Cotton T-shirt with logo print', 1, 1, 19.99, 50, 'M', 'Black'),
+('Women Jeans', 'High-waist stretch denim jeans', 2, 2, 49.99, 30, 'L', 'Blue'),
+('Kids Hoodie', 'Soft fleece hoodie for kids', 3, 3, 29.99, 40, 'S', 'Red'),
+('Leather Belt', 'Genuine leather belt with metal buckle', 4, 1, 24.99, 25, 'M', 'Brown');
+
+INSERT INTO customers (first_name, last_name, email, phone, address, city, state, postal_code) VALUES
+('Oluchi', 'Ogwo', 'oluchi.ogwo@example.com', '555-1234', '123 Main St', 'New York', 'NY', '10001'),
+('Willie', 'Tucker', 'Willie.tucker@example.com', '555-5678', '456 Park Ave', 'Los Angeles', 'CA', '90001'),
+('Elizabeth', 'Brown', 'Elizabeth.brown@google.com', '555-8765', '789 Elm St', 'Chicago', 'IL', '60601'),
+('Temi', 'Johnson', 'temi.johnson@google.com', '555-4321', '321 Oak St', 'Houston', 'TX', '77001');
+
+INSERT INTO orders (customer_id, total_amount, status) VALUES
+(1, 69.97, 'Pending'),
+(2, 49.99, 'Shipped'),
+(3, 24.99, 'Delivered'),
+(4, 29.99, 'Pending');
+iNSERT INTO order_items (order_id, product_id, quantity, price) VALUES
+-- Order 1: Oluchi Ogwo buys multiple items
+(1, 1, 2, 19.99),  -- 2x Men T-Shirt
+(1, 4, 1, 24.99),  -- 1x Leather Belt
+
+-- Order 2: Willie Tucker buys jeans
+(2, 2, 1, 49.99),
+
+-- Order 3: Elizabeth Brown buys a belt
+(3, 4, 1, 24.99),
+
+-- Order 4: Temi Johnson buys hoodie
+(4, 3, 1, 29.99);
+
+INSERT INTO inventory_log (product_id, change_amount, reason) VALUES
+(1, -2, 'Order #1 placed'),
+(4, -1, 'Order #1 placed'),
+(2, -1, 'Order #2 placed'),
+(4, -1, 'Order #3 placed'),
+(3, -1, 'Order #4 placed')
+
+-- List all orders with customer names
+SELECT o.order_id, CONCAT(c.first_name, ' ', c.last_name) AS customer_name,
+       o.order_date, o.total_amount, o.status
+FROM orders o
+JOIN customers c ON o.customer_id = c.customer_id;
+
+-- Show order details with product info
+SELECT oi.order_id, p.name AS product_name, oi.quantity, oi.price
+FROM order_items oi
+JOIN products p ON oi.product_id = p.product_id;
+
+INSERT INTO inventory_log (product_id, change_amount, reason) VALUES
+(1, -2, 'Order #1 placed'),
+(4, -1, 'Order #1 placed'),
+(2, -1, 'Order #2 placed'),
+(4, -1, 'Order #3 placed'),
+(3, -1, 'Order #4 placed');
+
+SELECT 
+    o.order_id,
+    CONCAT(c.first_name, ' ', c.last_name) AS customer_name,
+    o.order_date,
+    o.total_amount,
+    o.status
+FROM orders o
+JOIN customers c ON o.customer_id = c.customer_id;
+
+use highlife_threads;
+show tables;
+CREATE TABLE products (
+    product_id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(150) NOT NULL,
+    description TEXT,
+    category_id INT,
+    brand_id INT,
+    price DECIMAL(10,2) NOT NULL,
+    stock_quantity INT DEFAULT 0,
+    size VARCHAR(10),
+    color VARCHAR(50)
+);
+CREATE TABLE product_sizes (
+    product_size_id INT AUTO_INCREMENT PRIMARY KEY,
+    product_id INT,
+    size VARCHAR(10),
+    FOREIGN KEY (product_id) REFERENCES products(product_id)
+    );
+    CREATE TABLE product_colors (
+    product_color_id INT AUTO_INCREMENT PRIMARY KEY,
+    product_id INT,
+    color VARCHAR(50),
+    FOREIGN KEY (product_id) REFERENCES products(product_id)
+);
+DROP TABLE IF EXISTS product_sizes;
+
+CREATE TABLE product_sizes (
+    product_size_id INT AUTO_INCREMENT PRIMARY KEY,
+    product_id INT,
+    size VARCHAR(10),
+    FOREIGN KEY (product_id) REFERENCES products(product_id)
+);
+SHOW TABLES;
+DESCRIBE product_sizes;
+CREATE TABLE product_sizes (
+    product_size_id INT AUTO_INCREMENT PRIMARY KEY,
+    product_id INT,
+    size VARCHAR(10),
+    FOREIGN KEY (product_id) REFERENCES products(product_id)
+);
+Show Tables;
+SELECT * FROM products;
+ALTER TABLE products
+ADD COLUMN fabric_type VARCHAR(100);
+SELECT * FROM products;
+
+CREATE TABLE fabrics (
+    fabric_id INT AUTO_INCREMENT PRIMARY KEY,
+    fabric_name VARCHAR(100)
+);
+CREATE TABLE product_fabrics (
+    product_id INT,
+    fabric_id INT,
+    PRIMARY KEY (product_id, fabric_id),
+    FOREIGN KEY (product_id) REFERENCES products(product_id),
+    FOREIGN KEY (fabric_id) REFERENCES fabrics(fabric_id)
+);
+INSERT INTO fabrics (fabric_name) VALUES
+('Cotton'),
+('Silk'),
+('Denim'),
+('Polyester'),
+('Wool');
+INSERT INTO product_fabrics (product_id, fabric_id) VALUES
+(1, 1),  -- Men T-Shirt → Cotton
+(2, 3),  -- Women Jeans → Denim
+(3, 4),  -- Kids Hoodie → Polyester
+(4, 5);  -- Leather Belt → Wool/Leather (rename later)
+
+SELECT * FROM product_fabrics;
+INSERT INTO product_fabrics (product_id, fabric_id) VALUES
+(1, 1),  -- Men T-Shirt → Cotton
+(2, 2),  -- Women Jeans → Denim
+(3, 3),  -- Kids Hoodie → Fleece
+(4, 4);  -- Leather Belt → Leather
+SELECT * FROM product_fabrics;
+SELECT * FROM products;
+SELECT * FROM products;
+Show Tables ;
